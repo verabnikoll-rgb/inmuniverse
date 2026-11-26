@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inmuniverse</title>
+<style>
+/* ===== Colores (tinción morada) y tipografías del sistema ===== */
+:root{
+  --ink:#26103f; --violet:#5b2a9e; --violet-2:#7b4bc4; --lav:#d9c9f0; --mist:#f4eefb;
+  --paper:#fcfaff; --eosin:#e58fb9; --eosin-deep:#a8306a; --teal:#1d8f82;
+  --serif:Georgia,'Times New Roman',serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--mist);line-height:1.6;font-size:17px}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;margin:0}
+p{margin:0 0 .8em}
+:focus-visible{outline:3px solid var(--eosin-deep);outline-offset:2px}
+section{padding:clamp(32px,5vw,70px) clamp(16px,4vw,48px)}
+.wrap{max-width:1200px;margin:0 auto}
+h2{font-size:clamp(1.8rem,3.4vw,2.6rem);color:var(--violet);margin-bottom:.35em}
+.lead{max-width:66ch;color:#4b3568}
+
+/* Barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;gap:6px 22px;align-items:center;flex-wrap:wrap;padding:12px clamp(16px,4vw,48px)}
+.brand{font-family:var(--serif);font-weight:700;font-size:1.3rem;margin-right:auto}
+.top a{color:#e6d9fa;text-decoration:none;font-weight:500;font-size:.95rem}
+.top a:hover{color:#fff;text-decoration:underline}
+
+/* Portada */
+.hero{background:linear-gradient(160deg,#2a1049,#4a1d8c 60%,#6a35b3);color:#fff;padding:clamp(36px,6vw,80px) clamp(16px,4vw,48px);overflow:hidden}
+.hero-in{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center}
+.hero h1{font-size:clamp(2.8rem,7vw,5rem);margin-bottom:.2em;letter-spacing:.5px}
+.hero p{max-width:48ch;color:#eadffb;font-size:1.1rem}
+.cta{display:inline-block;margin-top:8px;background:var(--eosin);color:#2a1049;font-weight:700;padding:12px 22px;border-radius:10px;text-decoration:none}
+.cta:hover{background:#f2a9cb}
+.floaties{position:relative;height:380px}
+.fc{position:absolute;background:none;border:0;color:#fff;cursor:pointer;text-align:center;font:600 .85rem var(--sans);animation:floaty 6s ease-in-out infinite}
+.fc svg{display:block;margin:0 auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3));transition:transform .3s}
+.fc:hover svg{transform:scale(1.18) rotate(8deg)}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@media(max-width:820px){.hero-in{grid-template-columns:1fr}.floaties{height:330px}}
+
+/* Pestañas */
+.tabs{display:flex;flex-wrap:wrap;gap:14px 30px;margin:20px 0 16px}
+.gname{font-weight:700;color:var(--violet);font-size:.92rem;margin-bottom:6px}
+.tbtns{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--violet-2);background:#fff;color:var(--violet);padding:8px 15px;border-radius:999px;font:600 .95rem var(--sans);cursor:pointer}
+.tab:hover{background:#efe6fb}
+.tab[aria-selected=true]{background:var(--violet);color:#fff;border-color:var(--violet)}
+
+/* Visor de procesos */
+#sctitle{font-size:clamp(1.4rem,2.6vw,1.9rem);margin-bottom:4px}
+#scintro{max-width:78ch;color:#4b3568}
+.viewer{background:#fff;border:1.5px solid var(--lav);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(74,29,140,.10)}
+.stage{background:var(--paper)}
+.stage svg{width:100%;height:auto;display:block}
+.ready .actor{transition:transform 1.25s cubic-bezier(.6,0,.2,1),opacity .8s ease}
+.zone rect{stroke:transparent;stroke-width:3;transition:stroke .4s}
+.zone.hi rect{stroke:#7b4bc4;stroke-dasharray:8 6}
+.zlabel{font:700 13px var(--sans);fill:#7a58b5}
+.lbl{font:700 12px var(--sans);fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.arrow{animation:arrowIn .6s .55s both}
+.arrow path{fill:none;stroke:#5b2a9e;stroke-width:3;stroke-linecap:round}
+.arrow text{font:700 13px var(--sans);fill:var(--eosin-deep);text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+@keyframes arrowIn{from{opacity:0}to{opacity:1}}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-top:1.5px solid var(--lav);background:#faf6ff}
+.btn{font:700 1rem var(--sans);border:0;border-radius:10px;padding:10px 18px;background:var(--violet);color:#fff;cursor:pointer}
+.btn:hover{background:#4a1d8c}
+.btn.ghost{background:#eadffa;color:var(--violet)}
+.btn.ghost:hover{background:#dfd0f5}
+.btn:disabled{opacity:.4;cursor:default}
+#scrub{flex:1;min-width:150px;accent-color:var(--violet)}
+.dots{display:flex;gap:6px;padding:0 18px 14px;background:#faf6ff;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--violet-2);background:#fff;padding:0;cursor:pointer}
+.dot.done{background:var(--lav)}
+.dot.on{background:var(--violet);transform:scale(1.25)}
+.info{padding:18px 22px 24px;border-top:1.5px solid var(--lav)}
+.count{color:var(--violet-2);font-weight:700;font-size:.95rem}
+.info h3{font-size:1.5rem;margin:2px 0 8px}
+.info p{max-width:82ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{background:#efe6fb;color:var(--violet);border-radius:8px;padding:4px 11px;font-size:.92rem;font-weight:600}
+.cond{margin-top:14px;border-left:4px solid var(--eosin);background:#fdf0f6;padding:10px 14px;border-radius:0 8px 8px 0;max-width:82ch}
+
+/* Tarjetas de células que se voltean */
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:24px}
+.fcard{perspective:900px;height:310px;cursor:pointer}
+.fin{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.fcard.on .fin{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:16px;background:#fff;border:1.5px solid var(--lav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.face h3{font-size:1.25rem;color:var(--violet)}
+.face small{color:#7a58b5}
+.back{transform:rotateY(180deg);background:#f3eafc;justify-content:flex-start;align-items:flex-start;text-align:left;overflow:auto}
+.back p{font-size:.95rem;margin:0 0 .5em}
+
+/* Mapa interactivo de inmunidad innata */
+.hub svg{width:100%;height:auto;display:block;background:#fff;border:1.5px solid var(--lav);border-radius:16px}
+.node{cursor:pointer}
+.node rect{fill:#fff;stroke:var(--violet-2);stroke-width:2.5;transition:fill .25s}
+.node text{font:700 15px var(--sans);fill:var(--violet);text-anchor:middle;pointer-events:none}
+.node:hover rect,.node.on rect{fill:var(--violet)}
+.node:hover text,.node.on text{fill:#fff}
+.panel{background:#fff;border:1.5px solid var(--lav);border-radius:14px;padding:18px 22px;margin-top:14px}
+.panel h3{color:var(--violet);margin-bottom:6px}
+.panel ul{margin:0;padding-left:1.2em}
+.panel li{margin:3px 0}
+.summary{margin-top:14px;background:linear-gradient(120deg,#e9dcf9,#f7dcea);border-radius:14px;padding:14px 20px;font-weight:600}
+
+/* Adaptativa / inflamación */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.box{background:#fff;border:1.5px solid var(--lav);border-radius:14px;padding:16px}
+.box h4{margin:0 0 6px;font:700 1.05rem var(--serif);color:var(--violet)}
+.box ul{margin:0;padding-left:1.15em}
+.box li{margin:3px 0}
+.big{font-size:1.05rem;margin:14px 0}
+
+/* Quiz */
+.quiz{background:#fff;border:1.5px solid var(--lav);border-radius:16px;padding:clamp(16px,3vw,30px);max-width:820px;box-shadow:0 10px 30px rgba(74,29,140,.10)}
+.qtop{display:flex;justify-content:space-between;color:var(--violet-2);font-weight:700;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.qbar{height:8px;background:#eadffa;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.qbar i{display:block;height:100%;background:var(--violet);transition:width .4s}
+.qtext{font:600 1.15rem var(--serif);margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;background:#faf6ff;border:2px solid var(--lav);border-radius:12px;padding:11px 14px;margin:8px 0;font:500 1rem var(--sans);color:var(--ink);cursor:pointer;transition:background .2s}
+.opt:hover:not(:disabled){background:#efe6fb}
+.opt.ok{background:#d9efec;border-color:var(--teal)}
+.opt.bad{background:#fbdce9;border-color:var(--eosin-deep)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.qres{text-align:center}
+.qres .score{font:700 3.5rem var(--serif);color:var(--violet)}
+footer{background:var(--ink);color:#cdbbea;padding:26px clamp(16px,4vw,48px);font-size:.92rem}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}.fc{animation:none}.fin{transition:none}
+  .ready .actor{transition-duration:.01s}.arrow{animation:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="brand">Inmuniverse</span>
+  <a href="#procesos">Procesos</a><a href="#celulas">Células</a><a href="#innata">Innata</a>
+  <a href="#adaptativa">Adaptativa</a><a href="#inflamacion">Inflamación</a><a href="#quiz">Quiz</a>
+</header>
+
+<div class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>Inmuniverse</h1>
+      <p>Explora el sistema inmune como un video que controlas tú: avanza, retrocede o arrastra la barra. Toca las células para conocerlas.</p>
+      <a class="cta" href="#procesos">Empezar</a>
+    </div>
+    <div class="floaties" id="floaties"></div>
+  </div>
+</div>
+
+<!-- ============ PROCESOS ============ -->
+<section id="procesos">
+  <div class="wrap">
+    <h2>Procesos interactivos</h2>
+    <p class="lead">Elige un proceso y muévelo paso a paso con los botones, las flechas ← → del teclado, la barra o los puntos. Las flechas moradas muestran hacia dónde va cada célula o molécula.</p>
+    <div class="tabs" id="tabs"></div>
+    <h3 id="sctitle"></h3>
+    <p id="scintro"></p>
+    <div class="viewer" id="viewer">
+      <div class="stage" tabindex="0" aria-label="Escena animada. Usa las flechas izquierda y derecha para cambiar de paso.">
+        <svg id="svg" viewBox="0 0 960 440"></svg>
+      </div>
+      <div class="controls">
+        <button class="btn ghost" id="prev">← Anterior</button>
+        <button class="btn" id="next">Siguiente →</button>
+        <button class="btn ghost" id="play">Reproducir</button>
+        <input type="range" id="scrub" min="0" max="1" value="0" aria-label="Avance del proceso">
+        <button class="btn ghost" id="reset">Reiniciar</button>
+      </div>
+      <div class="dots" id="dots"></div>
+      <div class="info" aria-live="polite">
+        <div class="count" id="count"></div>
+        <h3 id="stitle"></h3>
+        <p id="stext"></p>
+        <ul class="chips" id="chips"></ul>
+        <div class="cond" id="cond" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CÉLULAS ============ -->
+<section id="celulas" style="background:#ece1f9">
+  <div class="wrap">
+    <h2>Células</h2>
+    <p class="lead">Toca una tarjeta para voltearla y leer su descripción.</p>
+    <div class="cells" id="cells"></div>
+  </div>
+</section>
+
+<!-- ============ INNATA ============ -->
+<section id="innata">
+  <div class="wrap hub">
+    <h2>Inmunidad innata</h2>
+    <p class="lead">Defensa rápida, eficaz y de primera línea. Toca cada recuadro del mapa.</p>
+    <svg id="hub" viewBox="0 0 900 520" role="group" aria-label="Mapa de la inmunidad innata"></svg>
+    <div class="panel" id="hubPanel" aria-live="polite"></div>
+    <div class="summary"><b>En resumen:</b> la inmunidad innata actúa de inmediato mediante barreras, células y mediadores como el complemento, protegiendo al organismo en todo momento.</div>
+  </div>
+</section>
+
+<!-- ============ ADAPTATIVA ============ -->
+<section id="adaptativa" style="background:#ece1f9">
+  <div class="wrap">
+    <h2>Inmunidad adaptativa (específica)</h2>
+    <p class="lead">Es una respuesta más específica y duradera, que se desarrolla tras el contacto con un antígeno.</p>
+    <div class="tabs"><div class="tbtns">
+      <button class="tab" aria-selected="true" data-a="activa">Activa</button>
+      <button class="tab" aria-selected="false" data-a="pasiva">Pasiva</button>
+    </div></div>
+    <div id="adaptPanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ INFLAMACIÓN ============ -->
+<section id="inflamacion">
+  <div class="wrap">
+    <h2>Respuesta sistémica, necrosis, cicatrización y alteraciones de la inflamación</h2>
+    <div class="tabs"><div class="tbtns" id="inflTabs"></div></div>
+    <div id="inflPanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" style="background:#ece1f9">
+  <div class="wrap">
+    <h2>Quiz</h2>
+    <p class="lead">6 preguntas al azar tomadas de un banco de 15. Cada vez que lo repitas saldrán otras.</p>
+    <div class="quiz" id="quizBox"></div>
+  </div>
+</section>
+
+<footer>Inmuniverse · material de estudio.</footer>
+
+<script>
+/* =========================================================
+   1. FORMAS DE LAS CÉLULAS (dibujadas con SVG, centradas en 0,0)
+   ========================================================= */
+const dots=(pts,r,f)=>pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${f}"/>`).join('');
+const ring=(n,rad,fn)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2;return fn(Math.cos(a)*rad,Math.sin(a)*rad)}).join('');
+const SH={
+  neutrophil:()=>`<circle r="22" fill="#e4d6f6" stroke="#8d62d0" stroke-width="1.5"/>
+    <path d="M-10 -4L0 6L10 -5" stroke="#4a1d8c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <g fill="#4a1d8c"><circle cx="-10" cy="-4" r="6.5"/><circle cx="0" cy="6" r="6.5"/><circle cx="10" cy="-5" r="6.5"/></g>
+    ${dots([[-14,12],[12,11],[-3,-15],[16,-9]],1.6,'#c9a9ea')}`,
+  eosinophil:()=>`<circle r="22" fill="#f7c6dc" stroke="#c2457f" stroke-width="1.5"/>
+    <path d="M-8 -1H8" stroke="#4a1d8c" stroke-width="3"/>
+    <g fill="#4a1d8c"><circle cx="-8" cy="-1" r="7"/><circle cx="8" cy="-1" r="7"/></g>
+    ${dots([[-16,-10],[-13,10],[0,14],[13,10],[17,-6],[2,-15],[-4,8],[6,6]],2.4,'#e8731f')}`,
+  basophil:()=>`<circle r="22" fill="#cdb8ea" stroke="#7b4bc4" stroke-width="1.5"/>
+    <g fill="#7b4bc4" opacity=".6"><circle cx="-6" cy="0" r="10"/><circle cx="7" cy="3" r="9"/></g>
+    ${dots([[-14,-8],[-6,-14],[6,-14],[15,-5],[14,8],[4,15],[-8,13],[-16,3],[-2,-3],[7,2],[-7,5]],3.4,'#2c0f5c')}`,
+  mast:()=>`<circle r="22" fill="#ccb2ef" stroke="#7b4bc4" stroke-width="1.5"/><circle r="6.5" fill="#5b2a9e"/>
+    ${ring(10,14,(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.3" fill="#5b2a9e"/>`)}${dots([[0,-18],[16,10],[-16,9]],3,'#5b2a9e')}`,
+  monocyte:()=>`<circle r="25" fill="#dfd0f3" stroke="#8d62d0" stroke-width="1.5"/>
+    <path d="M-13 -6C-15 -17 6 -19 13 -8C17 3 4 13 -4 9C0 3 -2 -4 -13 -6Z" fill="#5b2a9e"/>`,
+  macrophage:()=>`${ring(7,26,(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#e0d0f4" stroke="#8d62d0" stroke-width="1.2"/>`)}
+    <circle r="27" fill="#e0d0f4" stroke="#8d62d0" stroke-width="1.5"/>
+    <path d="M-10 -6C-12 -17 10 -18 14 -6C16 4 4 12 -2 8C2 2 0 -3 -10 -6Z" fill="#5b2a9e"/>
+    ${dots([[-14,10],[-8,17],[14,13],[-17,-6]],4,'#f3ebfc')}`,
+  tcell:()=>`<g stroke="#7b4bc4" stroke-width="2" fill="none"><path d="M-12 -17v-7M0 -19v-8M12 -17v-7"/></g>
+    ${dots([[-12,-25],[0,-28],[12,-25]],2.6,'#7b4bc4')}
+    <circle r="19" fill="#d5c3ef" stroke="#7b4bc4" stroke-width="1.5"/><circle r="13" fill="#5b2a9e"/>`,
+  bcell:()=>`<circle r="19" fill="#f4c6de" stroke="#c2457f" stroke-width="1.5"/><circle r="15" fill="#6a2f9e"/>`,
+  plasma:()=>`<ellipse rx="25" ry="18" fill="#f2b4d1" stroke="#c2457f" stroke-width="1.5"/>
+    <path d="M4 -11q9 11 0 22M10 -12q11 12 0 24M16 -8q7 8 0 16" stroke="#c2457f" fill="none" stroke-width="1.5"/>
+    <circle cx="-12" cy="-1" r="8" fill="#4a1d8c"/>`,
+  dc:()=>`${ring(8,17,(x,y)=>`<path d="M0 0L${(x*1.55).toFixed(1)} ${(y*1.55).toFixed(1)}" stroke="#b79be4" stroke-width="6" stroke-linecap="round"/>`)}
+    <circle r="15" fill="#b79be4" stroke="#7b4bc4" stroke-width="1.5"/><circle r="7" fill="#4a1d8c"/>`,
+  nk:()=>`<circle r="21" fill="#d7c5f0" stroke="#7b4bc4" stroke-width="1.5"/><circle cx="-3" cy="-2" r="12" fill="#5b2a9e"/>
+    ${dots([[10,8],[13,-4],[6,15],[-12,12],[-15,2]],2.6,'#c2457f')}`,
+  prog:()=>`<circle r="17" fill="#eadff8" stroke="#8d62d0" stroke-width="1.5"/><circle r="11" fill="#8a60cf"/>`,
+  veto:()=>`<circle r="19" fill="#f9dbe9" stroke="#a8306a" stroke-width="2"/><path d="M-8 -8L8 8M8 -8L-8 8" stroke="#a8306a" stroke-width="4" stroke-linecap="round"/>`,
+  bact:()=>`<rect x="-11" y="-4.5" width="22" height="9" rx="4.5" fill="#1d8f82"/>`,
+  antigen:()=>`<polygon points="0,-7 7,-2 4,6 -4,6 -7,-2" fill="#1d8f82"/>`,
+  ab:()=>`<path d="M0 8V-1M0 -1L-7 -9M0 -1L7 -9" stroke="#c2457f" stroke-width="2.8" stroke-linecap="round" fill="none"/>`,
+  cyt:()=>`<circle r="5" fill="#e8731f"/>`,
+  fib:()=>`<ellipse rx="30" ry="9" fill="#b99fe0" stroke="#7b4bc4" stroke-width="1.3"/><ellipse rx="10" ry="4" fill="#4a1d8c"/>`,
+  giant:()=>`<circle r="46" fill="#e3d4f6" stroke="#8d62d0" stroke-width="2"/>${ring(9,27,(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="#4a1d8c"/>`)}`,
+  target:()=>`<circle r="21" fill="#efe3f9" stroke="#8d62d0" stroke-width="1.5"/><circle cx="-4" cy="-3" r="6" fill="#9a74d6"/>${dots([[8,5],[11,-6],[-9,9]],3,'#1d8f82')}`,
+  therm:()=>`<rect x="-6" y="-30" width="12" height="46" rx="6" fill="#fff" stroke="#a8306a" stroke-width="2"/><rect x="-2.5" y="-8" width="5" height="26" fill="#d9467d"/><circle cy="20" r="11" fill="#d9467d" stroke="#a8306a" stroke-width="2"/>`,
+  clot:()=>`<ellipse rx="28" ry="22" fill="#a8306a" opacity=".85"/>${dots([[-10,-4],[8,5],[-2,10],[12,-8]],4,'#e58fb9')}<path d="M-18 -8L18 8M-16 8L16 -9" stroke="#f9dbe9" stroke-width="1.5"/>`,
+  scar:()=>`<rect x="-34" y="-8" width="68" height="16" rx="8" fill="#e58fb9" stroke="#a8306a" stroke-width="1.5"/><path d="M-26 0H26M-20 -4L-16 4M-6 -4L-2 4M8 -4L12 4M20 -4L24 4" stroke="#a8306a" stroke-width="1.4"/>`,
+  vess:()=>`<path d="M-26 0Q-13 -12 0 0T26 0" stroke="#c2457f" stroke-width="6" fill="none" stroke-linecap="round"/>`
+};
+const R={neutrophil:22,eosinophil:22,basophil:22,mast:22,monocyte:25,macrophage:34,tcell:19,bcell:19,plasma:20,dc:26,nk:21,prog:17,veto:19,bact:6,antigen:7,ab:9,cyt:5,fib:10,giant:46,target:21,therm:34,clot:22,scar:10,vess:8};
+
+/* =========================================================
+   2. TARJETAS DE CÉLULAS (texto del documento)
+   ========================================================= */
+const CELLS=[
+ ['neutrophil','Neutrófilos',['Son los glóbulos blancos más abundantes y se producen en la médula ósea. Tienen un núcleo dividido en varios lóbulos y gránulos en su citoplasma.','Combaten principalmente bacterias y hongos mediante la fagocitosis. Son las primeras células en llegar al sitio de infección.']],
+ ['eosinophil','Eosinófilos',['Se producen en la médula ósea y tienen un núcleo generalmente dividido en dos lóbulos, con gránulos rojizos o anaranjados.','Su función principal es combatir parásitos, especialmente helmintos. También participan en las alergias y procesos inflamatorios.']],
+ ['basophil','Basófilos',['Se producen en la médula ósea y tienen un núcleo bilobulado cubierto por gránulos azul oscuro o violetas.','Liberan histamina y heparina, sustancias que participan en las reacciones alérgicas. También intervienen en la inflamación.']],
+ ['monocyte','Monocitos',['Se producen en la médula ósea y circulan por la sangre. Son los leucocitos más grandes y tienen un núcleo en forma de riñón.','Fagocitan microorganismos y restos celulares. Al llegar a los tejidos pueden transformarse en macrófagos o células dendríticas.']],
+ ['macrophage','Macrófagos',['Se originan principalmente de los monocitos y se encuentran en los tejidos. Son células grandes, de forma irregular y con núcleo arriñonado.','Fagocitan y destruyen microorganismos y células muertas. También presentan antígenos y ayudan a reparar los tejidos.']],
+ ['tcell','Linfocitos T',['Se originan en la médula ósea y maduran en el timo. Reconocen antígenos mediante sus receptores TCR y participan en la defensa celular.','Los CD4+ coordinan la respuesta, los CD8+ destruyen células infectadas y los reguladores controlan las defensas.']],
+ ['bcell','Linfocitos B',['Se producen y maduran en la médula ósea. Tienen un núcleo grande y redondeado, con poco citoplasma.','Reconocen antígenos y pueden transformarse en células plasmáticas para producir anticuerpos. También generan células de memoria.']],
+ ['plasma','Células plasmáticas',['Se originan cuando los linfocitos B se activan y se diferencian. Tienen forma ovalada, núcleo desplazado hacia un lado y abundante citoplasma.','Su función principal es producir y liberar grandes cantidades de anticuerpos para combatir microorganismos.']],
+ ['mast','Mastocitos',['Se originan en la médula ósea y maduran en los tejidos. Son células grandes con abundantes gránulos violetas en su citoplasma.','Liberan histamina y heparina, participando en las alergias y la inflamación. También ayudan en la defensa contra parásitos.']],
+ ['dc','Células dendríticas',['Se originan en la médula ósea y tienen prolongaciones que les dan una apariencia ramificada.','Capturan y procesan microorganismos y antígenos. Luego los presentan a los linfocitos T mediante moléculas MHC, activando la respuesta inmunitaria adaptativa.']],
+ ['nk','Células NK',['Destruyen células infectadas.','Reconocen la disminución de MHC-I, sin necesitar sensibilización antigénica previa.']]
+];
+document.getElementById('cells').innerHTML=CELLS.map(c=>`<div class="fcard" id="card-${c[0]}" tabindex="0" role="button" aria-label="${c[1]}: tocar para voltear">
+  <div class="fin"><div class="face"><svg viewBox="-42 -42 84 84" width="130" height="130">${SH[c[0]]()}</svg><h3>${c[1]}</h3><small>Toca para voltear</small></div>
+  <div class="face back"><h3>${c[1]}</h3>${c[2].map(t=>`<p>${t}</p>`).join('')}</div></div></div>`).join('');
+const flip=el=>el.classList.toggle('on');
+document.getElementById('cells').addEventListener('click',e=>{const c=e.target.closest('.fcard');if(c)flip(c);});
+document.getElementById('cells').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const c=e.target.closest('.fcard');if(c){e.preventDefault();flip(c);}}});
+
+/* Portada: células flotantes (al tocarlas abren su tarjeta) */
+const HERO=[['neutrophil','Neutrófilo',2,6],['eosinophil','Eosinófilo',58,2],['dc','Célula dendrítica',78,40],['monocyte','Monocito',6,48],['tcell','Linfocito T',40,36],['basophil','Basófilo',60,64],['bcell','Linfocito B',24,72]];
+document.getElementById('floaties').innerHTML=HERO.map((h,i)=>`<button class="fc" data-k="${h[0]}" style="left:${h[2]}%;top:${h[3]}%;animation-delay:${-i*.9}s" aria-label="${h[1]}"><svg viewBox="-42 -42 84 84" width="96" height="96">${SH[h[0]]()}</svg>${h[1]}</button>`).join('');
+document.getElementById('floaties').onclick=e=>{const b=e.target.closest('.fc');if(!b)return;
+  const c=document.getElementById('card-'+b.dataset.k);c.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>c.classList.add('on'),500);};
+
+/* =========================================================
+   3. PROCESOS: ESCENAS
+      Flecha: [x1,y1,x2,y2,"texto",curvatura]   Salto de línea: |
+   ========================================================= */
+const VESSEL=`<rect x="0" y="268" width="476" height="22" rx="11" fill="#b79be4"/><rect x="524" y="268" width="436" height="22" rx="11" fill="#b79be4"/>
+<text class="zlabel" x="14" y="283" style="fill:#fff">Endotelio</text>
+<g fill="#f3b3cc" opacity=".5">${[[40,320],[150,425],[250,312],[345,428],[470,425],[610,405],[700,335],[820,385],[905,425],[770,428]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="13" ry="7"/>`).join('')}</g>`;
+const ZT=[{id:'tej',x:0,y:0,w:960,h:268,f:'#f6f0fd',l:'Tejido'},{id:'lum',x:0,y:290,w:960,h:150,f:'#fbe6ef',l:'Vaso sanguíneo',ly:314}];
+/* Órganos dibujados con código */
+const BONE=`<rect x="80" y="70" width="60" height="300" rx="18" fill="#efe4fa" stroke="#8d62d0" stroke-width="3"/>
+<g fill="#efe4fa" stroke="#8d62d0" stroke-width="3"><circle cx="92" cy="66" r="20"/><circle cx="128" cy="66" r="20"/><circle cx="92" cy="376" r="20"/><circle cx="128" cy="376" r="20"/></g>
+<rect x="82" y="72" width="56" height="296" rx="16" fill="#efe4fa"/><rect x="94" y="100" width="32" height="240" rx="12" fill="#c9a6ee"/>`;
+const THYMUS=`<rect x="748" y="296" width="24" height="80" fill="#fbe6ef"/>
+<g stroke="#8d62d0" stroke-width="3"><ellipse cx="705" cy="185" rx="72" ry="118" transform="rotate(7 705 185)" fill="#d9c5f2"/><ellipse cx="815" cy="185" rx="72" ry="118" transform="rotate(-7 815 185)" fill="#d9c5f2"/></g>
+<g fill="#efe3fa"><ellipse cx="705" cy="190" rx="40" ry="80" transform="rotate(7 705 190)"/><ellipse cx="815" cy="190" rx="40" ry="80" transform="rotate(-7 815 190)"/></g>`;
+const BEAN=`<ellipse cx="690" cy="205" rx="250" ry="165" fill="#efe3fa" stroke="#8d62d0" stroke-width="3" stroke-dasharray="7 6"/>`;
+
+const SC=[
+/* ---------- 1. INFLAMACIÓN AGUDA ---------- */
+{tab:'Aguda: neutrófilos',group:'Inflamación',
+ title:'Inflamación aguda: la respuesta del neutrófilo',
+ intro:'Los neutrófilos son las primeras células en llegar al sitio de infección. Combaten principalmente bacterias y hongos mediante la fagocitosis.',
+ zones:ZT,bg:VESSEL,
+ actors:{
+  mac:{k:'macrophage',x:300,y:115,o:1,l:'Macrófago'},
+  b1:{k:'bact',x:660,y:90,l:'Bacterias'},b2:{k:'bact',x:720,y:150},b3:{k:'bact',x:610,y:175},
+  neu1:{k:'neutrophil',x:90,y:360,o:1,l:'Neutrófilo'},neu2:{k:'neutrophil',x:200,y:390,o:1},neu3:{k:'neutrophil',x:300,y:350,o:1},
+  c1:{k:'cyt',x:470,y:258},c2:{k:'cyt',x:530,y:258},
+  th:{k:'therm',x:870,y:110,l:'Fiebre'},mac2:{k:'macrophage',x:470,y:140,l:'Macrófago'}
+ },
+ steps:[
+ {t:'Tejido sano',d:'Los neutrófilos se producen en la médula ósea y circulan en la sangre. Los macrófagos se encuentran en los tejidos.',chips:['Glóbulos blancos más abundantes','Núcleo con varios lóbulos'],hi:['lum'],set:{},ar:[[40,418,330,418,'flujo sanguíneo',0]]},
+ {t:'La agresión',d:'Entran bacterias al tejido. Los PAMP (patrones de microorganismos) y los DAMP (señales de daño celular) son reconocidos por receptores como los TLR, y esto activa la respuesta inmune.',chips:['PAMP','DAMP','PRR / TLR'],hi:['tej'],set:{b1:{o:1},b2:{o:1},b3:{o:1}},ar:[[600,120,345,122,'PAMP ↔ TLR',0.1]]},
+ {t:'Cambios vasculares',d:'El vaso responde en este orden: vasoconstricción transitoria, vasodilatación, aumento de permeabilidad y estasis. Aparecen edema, congestión vascular y exudado rico en neutrófilos.',chips:['1. Vasoconstricción transitoria','2. Vasodilatación','3. ↑ Permeabilidad','4. Estasis','Edema y exudado'],hi:['lum'],
+  set:{neu1:{x:230,y:350},neu2:{x:330,y:388},neu3:{x:410,y:345}},ar:[[470,245,470,195,'edema y exudado',0]]},
+ {t:'Quimiotaxis',d:'El leucotrieno B4 (LTB4) y C5a atraen a los neutrófilos hacia el sitio de infección.',chips:['LTB4','C5a (complemento)'],hi:['tej'],
+  set:{c1:{o:1,l:'LTB4'},c2:{o:1,l:'C5a'},neu1:{x:560,y:200},neu2:{x:500,y:283,s:.75},neu3:{x:470,y:314}},ar:[[470,215,545,140,'quimiotaxis',0.2]]},
+ {t:'Fagocitosis',d:'Los neutrófilos fagocitan y destruyen a las bacterias. En el sistema de complemento, C3b participa en la opsonización.',chips:['Fagocitosis','Opsonización (C3b)'],hi:['tej'],
+  set:{neu1:{x:590,y:170,l:'Neutrófilo'},b3:{o:0},neu2:{x:690,y:148,s:1},b2:{o:0},neu3:{x:650,y:98,o:1},b1:{o:0},c1:{o:0},c2:{o:0}},ar:[]},
+ {t:'Respuesta sistémica',d:'La inflamación produce efectos en todo el organismo: fiebre (por IL-1, IL-6 y TNF-α), fatiga y pérdida del apetito, proteínas de fase aguda (PCR) y activación de la médula ósea (leucocitos).',chips:['Fiebre: IL-1, IL-6, TNF-α','Fatiga y pérdida del apetito','PCR','Médula ósea → leucocitos'],hi:['tej'],
+  cond:'Importancia: favorece la defensa del organismo y limita la infección.',set:{th:{o:1}},ar:[[760,130,825,118,'IL-1, IL-6, TNF-α',0.1]]},
+ {t:'Resolución',d:'Los mediadores lipídicos lipoxina A4 y resolvinas detienen el reclutamiento de neutrófilos y promueven la llegada de macrófagos que limpian los restos.',chips:['Lipoxina A4','Resolvinas','Llegan macrófagos'],hi:['tej'],
+  set:{th:{o:0},neu1:{o:.35},neu2:{o:.35},neu3:{o:.35},mac2:{o:1},c1:{o:1,x:430,y:225,l:'Lipoxina A4'},c2:{o:1,x:520,y:225,l:'Resolvinas'}},ar:[[470,180,560,175,'limpian los restos',0.2]]}
+ ]},
+
+/* ---------- 2. INFLAMACIÓN CRÓNICA ---------- */
+{tab:'Crónica: macrófagos',group:'Inflamación',
+ title:'Inflamación crónica: el macrófago',
+ intro:'La inflamación crónica persiste por semanas o meses. En el infiltrado predominan macrófagos y linfocitos.',
+ zones:ZT,bg:VESSEL,
+ actors:{
+  ag1:{k:'bact',x:730,y:100,o:1,l:'Agente persistente'},ag2:{k:'bact',x:780,y:165,o:1},ag3:{k:'bact',x:690,y:170,o:1},
+  mono1:{k:'monocyte',x:150,y:365,o:1,l:'Monocito'},mono2:{k:'monocyte',x:300,y:385,o:1},
+  mac1:{k:'macrophage',x:610,y:150,l:'Macrófago'},th1:{k:'tcell',x:430,y:105,l:'Linfocito Th1|(CD4⁺)'},
+  c1:{k:'cyt',x:470,y:110,l:'IFN-γ'},giant:{k:'giant',x:715,y:150,l:'Células gigantes|multinucleadas'},
+  fib:{k:'fib',x:520,y:230,l:'Fibrosis'}
+ },
+ steps:[
+ {t:'La lesión persiste',d:'Hay una lesión tisular persistente (por ejemplo, un cuerpo extraño o una infección como la tuberculosis). Los monocitos circulan por la sangre.',chips:['Semanas o meses','Macrófagos y linfocitos'],hi:['tej'],set:{},ar:[[40,418,330,418,'flujo sanguíneo',0]]},
+ {t:'Los monocitos llegan al tejido',d:'Al llegar a los tejidos, los monocitos pueden transformarse en macrófagos o células dendríticas.',chips:['Monocito → macrófago'],hi:['lum'],
+  set:{mono1:{x:500,y:312,s:.92},mono2:{x:420,y:312,s:.92}},ar:[[400,350,600,350,'hacia el tejido',0]]},
+ {t:'El macrófago fagocita y presenta',d:'Los macrófagos son células grandes, de forma irregular y con núcleo arriñonado. Fagocitan y destruyen microorganismos y células muertas, y presentan antígenos.',chips:['Fagocitan y destruyen','Presentan antígenos'],hi:['tej'],
+  set:{mono1:{x:540,y:215,o:0},mac1:{o:1},mono2:{x:520,y:235,o:0},ag3:{o:0}},ar:[[565,170,650,165,'fagocitosis',0.2]]},
+ {t:'IFN-γ activa al macrófago',d:'El linfocito Th1 secreta IFN-γ, la citocina que activa a los macrófagos y aumenta su capacidad de destruir microorganismos.',chips:['Th1','IFN-γ'],hi:['tej'],
+  set:{th1:{o:1},c1:{o:1,x:510,y:125},mac1:{s:1.25,l:'Macrófago activado'},ag1:{o:0}},ar:[[460,105,568,138,'IFN-γ',0.2]]},
+ {t:'Se forma el granuloma',d:'Los macrófagos activados se transforman en células epitelioides y se forman células gigantes multinucleadas. En la tuberculosis hay necrosis central (caseosa), y en la periferia permanecen macrófagos activados y linfocitos T CD4⁺ Th1.',
+  chips:['Células epitelioides','Células gigantes multinucleadas','Necrosis caseosa (tuberculosis)','Periferia: macrófagos y Th1'],hi:['tej'],
+  set:{c1:{o:0},ag2:{o:0},giant:{o:1},mac1:{x:640,y:90,s:1,l:'Células epitelioides'},th1:{x:640,y:215,l:'Th1 (periferia)'}},ar:[[600,150,660,150,'',0.3]]},
+ {t:'Consecuencias',d:'Cuando la inflamación es prolongada puede producir daño tisular. Las consecuencias son fibrosis, pérdida de función del órgano y enfermedades crónicas.',chips:['Fibrosis','Pérdida de función del órgano','Enfermedades crónicas'],hi:['tej'],set:{fib:{o:1}},ar:[]}
+ ]},
+
+/* ---------- 3. CICATRIZACIÓN ---------- */
+{tab:'Cicatrización',group:'Inflamación',
+ title:'Cicatrización: reparación del tejido',
+ intro:'Es el proceso de reparación del tejido después de una lesión. Sus etapas son hemostasia, inflamación, proliferación y maduración.',
+ zones:[{id:'tej',x:0,y:0,w:960,h:440,f:'#fbeef5',l:'Tejido lesionado'}],
+ bg:`<polygon points="410,30 550,30 525,250 435,250" fill="#e9a5c1" stroke="#a8306a" stroke-width="2"/>`,
+ actors:{
+  dead:{k:'target',x:455,y:160,o:1,l:'Células dañadas'},ag1:{k:'bact',x:470,y:80,o:1,l:'Agentes'},ag2:{k:'bact',x:510,y:105,o:1},
+  clot:{k:'clot',x:482,y:190,s:1.2,l:'Coágulo'},neu:{k:'neutrophil',x:340,y:130,l:'Neutrófilo'},mac:{k:'macrophage',x:640,y:140,l:'Macrófago'},
+  fib1:{k:'fib',x:380,y:220,l:'Tejido nuevo'},fib2:{k:'fib',x:585,y:215},v1:{k:'vess',x:482,y:100,l:'Vasos nuevos'},v2:{k:'vess',x:482,y:230},
+  scar:{k:'scar',x:482,y:140,s:2,l:'Cicatriz'}
+ },
+ steps:[
+ {t:'Lesión',d:'Una lesión rompe el tejido. La cicatrización busca restaurar la integridad del tejido y recuperar la función.',chips:['Reparación del tejido'],hi:['tej'],set:{},ar:[]},
+ {t:'1. Hemostasia',d:'Se forma un coágulo.',chips:['Coágulo'],hi:['tej'],set:{clot:{o:1}},ar:[[480,300,482,225,'se forma el coágulo',0]]},
+ {t:'2. Inflamación',d:'Se eliminan agentes y células dañadas.',chips:['Se eliminan agentes','Se eliminan células dañadas'],hi:['tej'],
+  set:{neu:{o:1,x:400,y:120},mac:{o:1,x:575,y:130},ag1:{o:0},ag2:{o:0},dead:{o:0}},ar:[[355,128,445,100,'eliminan agentes',0.1],[640,140,500,160,'células dañadas',0.15]]},
+ {t:'3. Proliferación',d:'Se forma tejido nuevo y vasos.',chips:['Tejido nuevo','Vasos nuevos'],hi:['tej'],
+  set:{clot:{o:.25},neu:{o:0},mac:{o:.4},fib1:{o:1,x:440,y:200},fib2:{o:1,x:525,y:200},v1:{o:1},v2:{o:1}},ar:[[330,230,415,210,'tejido nuevo',0.1]]},
+ {t:'4. Maduración',d:'Se fortalece el tejido (cicatriz). Si el daño es grande puede quedar fibrosis.',chips:['Cicatriz','Fibrosis (posible consecuencia)'],hi:['tej'],
+  set:{clot:{o:0},mac:{o:0},fib1:{o:.4},fib2:{o:.4},v1:{o:.5},v2:{o:.5},scar:{o:1}},ar:[]}
+ ]},
+
+/* ---------- 4. LT: MÉDULA ÓSEA AL TIMO ---------- */
+{tab:'LT: médula ósea al timo',group:'Linfocitos T',
+ title:'Linfocitos T: de la médula ósea al timo',
+ intro:'Los linfocitos T se originan en la médula ósea y maduran en el timo. Reconocen antígenos mediante sus receptores TCR.',
+ zones:[{id:'bm',x:10,y:10,w:230,h:420,f:'#f6effd',l:'Médula ósea|(hueso)'},{id:'bl',x:130,y:372,w:680,h:48,f:'#fbe6ef',l:'Sangre',lx:330,ly:402},{id:'ti',x:560,y:10,w:390,h:350,f:'#f2e9fc',l:'Timo',lx:572,ly:34}],
+ bg:BONE+THYMUS,
+ actors:{
+  p:{k:'prog',x:110,y:190,o:1,l:'Progenitor|CD36⁺'},
+  tp:{k:'cyt',x:215,y:150,s:1.5,l:'Timopoyetina'},il:{k:'cyt',x:215,y:235,s:1.5,l:'IL-7'},
+  tm1:{k:'cyt',x:690,y:125,s:1.3,l:'Timulina'},tm2:{k:'cyt',x:735,y:150,s:1.3},tm3:{k:'cyt',x:660,y:215,s:1.3},
+  veto:{k:'veto',x:815,y:225,l:'Célula veto'},
+  t8:{k:'tcell',x:815,y:140,l:'LT CD8⁺'},tr:{k:'tcell',x:815,y:230,l:'LT reguladores'}
+ },
+ steps:[
+ {t:'Médula ósea: el origen',d:'Los linfocitos T se originan en la médula ósea. El progenitor lleva el marcador CD36.',chips:['Médula ósea','CD36'],hi:['bm'],set:{},ar:[]},
+ {t:'Timopoyetina e IL-7 se unen al CD36',d:'La timopoyetina y la IL-7 se unen al CD36 del progenitor.',chips:['Timopoyetina','IL-7','CD36'],hi:['bm'],
+  set:{tp:{o:1,x:158,y:168},il:{o:1,x:158,y:212}},ar:[[245,140,170,164,'se une al CD36',0.1],[245,245,170,218,'se une al CD36',0.1]]},
+ {t:'Se convierte en linfocito T',d:'Esa unión convierte al progenitor en linfocito T y lo lleva hacia el timo.',chips:['Progenitor → linfocito T'],hi:['bm'],
+  set:{tp:{o:0},il:{o:0},p:{k:'tcell',l:'Linfocito T|inmaduro'}},ar:[[110,300,110,350,'sale hacia la sangre',0]]},
+ {t:'Viaja al timo',d:'El linfocito T viaja por la sangre hacia el timo, donde madura.',chips:['Sangre','Timo'],hi:['bl'],
+  set:{p:{x:430,y:396,s:.85,l:'Linfocito T'}},ar:[[170,394,400,394,'viaja al timo',0],[470,394,720,394,'',0]]},
+ {t:'En el timo: timulina',d:'Dentro del timo actúa la timulina.',chips:['Timo','Timulina'],hi:['ti'],
+  set:{p:{x:705,y:240,s:1,l:'Linfocito T|en el timo'},tm1:{o:1},tm2:{o:1},tm3:{o:1}},ar:[[760,375,730,285,'entra al timo',0.1]]},
+ {t:'Maduran los receptores',d:'El linfocito T madura sus receptores (TCR), con los que reconocerá antígenos.',chips:['TCR','Receptores'],hi:['ti'],
+  set:{p:{s:1.3,l:'LT con receptores|(TCR)'},tm1:{o:.4},tm2:{o:.4},tm3:{o:.4}},ar:[]},
+ {t:'Célula veto',d:'En el timo participa también la célula veto, que controla a los linfocitos T que la reconocen.',chips:['Célula veto'],hi:['ti'],
+  set:{veto:{o:1},p:{s:1.1,l:'Linfocito T'},tm1:{o:0},tm2:{o:0},tm3:{o:0}},ar:[[735,235,790,228,'control',0.1]]},
+ {t:'Linfocitos T maduros',d:'Los linfocitos T maduros son de tres tipos: los CD4⁺ coordinan la respuesta, los CD8⁺ destruyen células infectadas y los reguladores controlan las defensas.',chips:['CD4⁺ coordinan','CD8⁺ destruyen células infectadas','Reguladores controlan'],hi:['ti'],
+  set:{veto:{o:0},p:{x:705,y:240,l:'LT CD4⁺'},t8:{o:1},tr:{o:1,y:240}},ar:[]}
+ ]},
+
+/* ---------- 5. LT: VÍA EXÓGENA ---------- */
+{tab:'LT: vía exógena',group:'Linfocitos T',
+ title:'Activación del linfocito T: antígeno exógeno',
+ intro:'El antígeno exógeno viene de fuera de la célula (por ejemplo, un microorganismo). La célula dendrítica lo captura, lo procesa y presenta un fragmento, el epítopo, al linfocito T. Para reconocerlo hay dos condiciones: MHC con TCR, y B7 con CD28.',
+ zones:[{id:'tej',x:0,y:0,w:420,h:440,f:'#f6f0fd',l:'Tejido'},{id:'lin',x:440,y:20,w:500,h:400,f:'#f0e6fb',l:'Órgano linfoide',lx:460,ly:44}],bg:'',
+ actors:{
+  b1:{k:'bact',x:70,y:100,o:1,l:'Microorganismos|(antígeno exógeno)'},b2:{k:'bact',x:120,y:170,o:1},b3:{k:'bact',x:60,y:240,o:1},
+  dc:{k:'dc',x:250,y:190,o:1,l:'Célula dendrítica'},ag:{k:'antigen',x:262,y:168},
+  cd4:{k:'tcell',x:800,y:200,l:'Linfocito T CD4⁺'},
+  mac:{k:'macrophage',x:620,y:350,l:'Macrófago'},eos:{k:'eosinophil',x:830,y:350,l:'Eosinófilo'},
+  mem:{k:'tcell',x:870,y:100,l:'Células de memoria'}
+ },
+ steps:[
+ {t:'Antígeno exógeno',d:'Los microorganismos están fuera de las células. Sus patrones (PAMP) son reconocidos por receptores como los TLR.',chips:['PAMP','TLR / PRR'],hi:['tej'],set:{},ar:[[100,150,215,185,'PAMP ↔ TLR',0.1]]},
+ {t:'La célula dendrítica captura y procesa',d:'Las células dendríticas capturan y procesan microorganismos y antígenos. Del antígeno queda un fragmento, el epítopo, que será presentado.',chips:['Captura','Procesamiento','Epítopo'],hi:['tej'],
+  set:{b1:{x:215,y:165,o:0},b2:{x:230,y:190,o:0},b3:{x:215,y:215,o:0},ag:{o:1},dc:{l:'Célula dendrítica|procesa el antígeno'}},ar:[]},
+ {t:'Migra y presenta con MHC II',d:'Luego presenta el epítopo a los linfocitos T mediante moléculas del complejo mayor de histocompatibilidad (MHC II para los CD4⁺).',chips:['MHC II','Epítopo','Presentación al linfocito T'],hi:['lin'],
+  set:{dc:{x:560,y:200,l:'Célula dendrítica'},ag:{x:572,y:178},cd4:{o:1}},ar:[[300,200,520,200,'migra',0.1]]},
+ {t:'Condición 1: MHC con TCR',d:'El linfocito CD4⁺ reconoce el epítopo cuando su receptor TCR se une al MHC II que lo presenta.',chips:['TCR ↔ MHC II + epítopo','CD4⁺'],hi:['lin'],
+  cond:'Condición 1: el TCR debe reconocer el epítopo presentado en el MHC.',
+  set:{cd4:{x:760,y:200,s:1.15,l:'LT CD4⁺'}},ar:[[592,185,728,185,'TCR ↔ MHC II + epítopo',0]]},
+ {t:'Condición 2: B7 con CD28',d:'Además, la molécula B7 de la célula dendrítica debe unirse a CD28 del linfocito T. Es otra condición para reconocer el epítopo y activar al linfocito.',chips:['B7 (célula dendrítica)','CD28 (linfocito T)','TCR ↔ MHC II + epítopo'],hi:['lin'],
+  cond:'Condición 2: B7 ↔ CD28. Sin esta unión el linfocito no se activa completamente.',
+  set:{cd4:{l:'LT CD4⁺ activado'}},ar:[[592,185,728,185,'TCR ↔ MHC II + epítopo',0],[592,226,728,226,'B7 ↔ CD28',0]]},
+ {t:'El CD4⁺ coordina la respuesta',d:'Los linfocitos CD4⁺ coordinan la respuesta: Th1 secreta IFN-γ, que activa al macrófago. Th2 coordina la respuesta con IL-4, IL-5 e IL-13, con eosinófilos y basófilos.',chips:['Th1 → IFN-γ → macrófago','Th2 → IL-4, IL-5, IL-13','IL-5 → eosinófilos'],hi:['lin'],
+  set:{mac:{o:1},eos:{o:1}},ar:[[745,230,650,322,'Th1: IFN-γ',0.15],[775,228,825,322,'Th2: IL-5',0.15]]},
+ {t:'Memoria',d:'La inmunidad adaptativa activa genera memoria inmunológica y brinda protección a largo plazo.',chips:['Memoria inmunológica','Protección a largo plazo'],hi:['lin'],
+  set:{mem:{o:1},mac:{o:.4},eos:{o:.4}},ar:[[785,178,855,125,'memoria',0.2]]}
+ ]},
+
+/* ---------- 6. LT: VÍA ENDÓGENA ---------- */
+{tab:'LT: vía endógena',group:'Linfocitos T',
+ title:'Activación del linfocito T: antígeno endógeno',
+ intro:'El antígeno endógeno está dentro de la célula (por ejemplo, un virus). Los linfocitos CD8⁺ destruyen células infectadas si cumplen dos condiciones: MHC con TCR, y B7 con CD28. Las células NK actúan cuando disminuye el MHC-I.',
+ zones:[{id:'tej',x:0,y:0,w:420,h:440,f:'#f6f0fd',l:'Tejido'},{id:'lin',x:440,y:20,w:500,h:300,f:'#f0e6fb',l:'Órgano linfoide',lx:460,ly:44}],bg:'',
+ actors:{
+  inf:{k:'target',x:150,y:200,o:1,l:'Célula infectada|(antígeno dentro)'},ag:{k:'antigen',x:172,y:182},
+  dc:{k:'dc',x:520,y:150,l:'Célula dendrítica'},cd8:{k:'tcell',x:780,y:150,l:'Linfocito T CD8⁺'},
+  inf2:{k:'target',x:150,y:360,l:'Célula infectada|con MHC-I disminuido'},nk:{k:'nk',x:420,y:380,l:'Célula NK'}
+ },
+ steps:[
+ {t:'Antígeno endógeno',d:'El antígeno (por ejemplo, de un virus) está dentro de la célula infectada.',chips:['Célula infectada','Antígeno dentro de la célula'],hi:['tej'],set:{},ar:[]},
+ {t:'Muestra el epítopo en MHC I',d:'La célula infectada muestra un fragmento del antígeno, el epítopo, en moléculas MHC I.',chips:['MHC I','Epítopo'],hi:['tej'],set:{ag:{o:1,x:172,y:178}},ar:[[110,150,160,170,'MHC I + epítopo',0]]},
+ {t:'Condición 1: MHC con TCR',d:'Las células dendríticas capturan antígenos y presentan el epítopo a los linfocitos T. El CD8⁺ lo reconoce cuando su receptor TCR se une al MHC I.',chips:['TCR ↔ MHC I + epítopo','CD8⁺'],hi:['lin'],
+  cond:'Condición 1: el TCR debe reconocer el epítopo presentado en el MHC.',
+  set:{dc:{o:1},cd8:{o:1}},ar:[[552,140,748,140,'TCR ↔ MHC I + epítopo',0]]},
+ {t:'Condición 2: B7 con CD28',d:'Además, la molécula B7 de la célula dendrítica debe unirse a CD28 del linfocito T. Es otra condición para reconocer el epítopo y activar al CD8⁺.',chips:['B7 (célula dendrítica)','CD28 (linfocito T)','TCR ↔ MHC I + epítopo'],hi:['lin'],
+  cond:'Condición 2: B7 ↔ CD28. Sin esta unión el linfocito no se activa completamente.',
+  set:{cd8:{l:'CD8⁺ activado'}},ar:[[552,140,748,140,'TCR ↔ MHC I + epítopo',0],[552,182,748,182,'B7 ↔ CD28',0]]},
+ {t:'El CD8⁺ destruye la célula infectada',d:'Los linfocitos T CD8⁺ destruyen células infectadas que presentan el epítopo en el MHC I.',chips:['CD8⁺ citotóxico','TCR ↔ MHC I + epítopo'],hi:['tej'],
+  cond:'Condición: el TCR del CD8⁺ debe reconocer el epítopo en el MHC I de la célula infectada.',
+  set:{cd8:{x:260,y:200,l:'CD8⁺ citotóxico'},inf:{o:.35,l:'Célula destruida'},ag:{o:0},dc:{o:.3}},ar:[[300,185,215,195,'destruye',0.1]]},
+ {t:'Si falta MHC-I: células NK',d:'Las células NK destruyen células infectadas al reconocer la disminución de MHC-I, sin necesitar sensibilización antigénica previa.',chips:['NK','↓ MHC-I','Sin sensibilización previa'],hi:['tej'],
+  set:{inf2:{o:1},nk:{o:1,x:260,y:360},cd8:{o:.3}},ar:[[300,370,215,365,'reconoce ↓ MHC-I',0.1]]}
+ ]},
+
+/* ---------- 7. LINFOCITOS B ---------- */
+{tab:'LB: anticuerpos',group:'Linfocitos B',
+ title:'Linfocito B: de la médula ósea a los anticuerpos',
+ intro:'Los linfocitos B se producen y maduran en la médula ósea. Reconocen antígenos, reciben ayuda de los linfocitos T CD4⁺ y pueden transformarse en células plasmáticas, que producen anticuerpos, o en células de memoria.',
+ zones:[{id:'bm',x:10,y:10,w:230,h:420,f:'#f6effd',l:'Médula ósea|(hueso)'},{id:'lin',x:440,y:20,w:500,h:400,f:'#f0e6fb',l:'Órgano linfoide',lx:460,ly:44}],
+ bg:BONE,
+ actors:{
+  b:{k:'prog',x:110,y:190,o:1,l:'Progenitor|CD36⁺'},
+  ag:{k:'antigen',x:565,y:225,l:'Antígeno'},
+  cd4:{k:'tcell',x:700,y:120,l:'Linfocito T CD4⁺'},
+  c6:{k:'cyt',x:700,y:135,s:1.5},c2:{k:'cyt',x:590,y:262,s:1.5},
+  pc:{k:'plasma',x:650,y:285,l:'Célula plasmática'},mem:{k:'bcell',x:840,y:240,l:'Célula de memoria'},
+  ab1:{k:'ab',x:615,y:255},ab2:{k:'ab',x:690,y:255},ab3:{k:'ab',x:625,y:330},ab4:{k:'ab',x:695,y:330},
+  mast:{k:'mast',x:600,y:385,l:'Mastocito'},bas:{k:'basophil',x:790,y:385,l:'Basófilo'}
+ },
+ steps:[
+ {t:'Médula ósea: producción y maduración',d:'Los linfocitos B se producen y maduran en la médula ósea. El progenitor lleva el marcador CD36.',chips:['Médula ósea','CD36'],hi:['bm'],set:{},ar:[]},
+ {t:'Linfocito B maduro',d:'El linfocito B tiene un núcleo grande y redondeado, con poco citoplasma.',chips:['Núcleo grande y redondeado','Poco citoplasma'],hi:['bm'],
+  set:{b:{k:'bcell',x:330,y:230,l:'Linfocito B'}},ar:[[150,200,290,225,'sale de la médula',0.1]]},
+ {t:'Reconoce el antígeno',d:'El linfocito B reconoce antígenos.',chips:['Reconoce antígenos'],hi:['lin'],
+  set:{b:{x:500,y:230},ag:{o:1}},ar:[[525,230,545,228,'reconoce',0]]},
+ {t:'El CD4⁺ produce IL-6',d:'El linfocito B recibe ayuda de los linfocitos T CD4⁺, que le prestan IL-6. Los CD4⁺ producen principalmente IL-6, que actúa sobre el linfocito B para que se vuelva célula plasmática y célula de memoria.',chips:['Ayuda del LT CD4⁺','IL-6','Actúa sobre el LB'],hi:['lin'],
+  set:{ag:{o:0},cd4:{o:1},c6:{o:1,x:590,y:195,l:'IL-6'}},ar:[[672,140,560,200,'IL-6',0.15]]},
+ {t:'La IL-2 divide al LB en dos',d:'La IL-2 es la que divide al linfocito B en esas dos células: la célula plasmática y la célula de memoria.',chips:['IL-2','Célula plasmática','Célula de memoria'],hi:['lin'],
+  set:{c6:{o:0},c2:{o:1,x:580,y:185,l:'IL-2'},b:{o:.4,l:''},pc:{o:1},mem:{o:1}},ar:[[530,250,625,275,'IL-2 divide al LB',0.15],[545,225,810,235,'',0.1]]},
+ {t:'La célula plasmática produce anticuerpos',d:'La célula plasmática es ovalada, con el núcleo desplazado hacia un lado y abundante citoplasma. Produce y libera grandes cantidades de anticuerpos para combatir microorganismos.',chips:['Forma ovalada','Núcleo desplazado','Abundante citoplasma','Anticuerpos'],hi:['lin'],
+  set:{c2:{o:0},cd4:{o:.3},ab1:{o:1,x:615,y:240},ab2:{o:1,x:690,y:240},ab3:{o:1,x:625,y:325},ab4:{o:1,x:695,y:325}},ar:[[650,262,650,222,'liberan anticuerpos',0]]},
+ {t:'Células de memoria',d:'Los linfocitos B también generan células de memoria.',chips:['Memoria'],hi:['lin'],
+  set:{mem:{s:1.2},b:{o:0}},ar:[[700,235,805,240,'memoria',0.1]]},
+ {t:'IgE y reacción alérgica',d:'En una reacción anafiláctica, la IgE se une a su receptor FcεRI en basófilos y mastocitos, que liberan histamina y leucotrienos de forma inmediata.',chips:['IgE','FcεRI','Histamina y leucotrienos'],hi:['lin'],
+  set:{mast:{o:1},bas:{o:1},ab1:{x:620,y:350},ab2:{x:660,y:358},ab3:{x:770,y:350},ab4:{x:810,y:355},mem:{o:.4,s:1}},ar:[[690,310,630,358,'IgE ↔ FcεRI',0.1],[720,310,785,355,'',0.1]]}
+ ]}
+];
+
+/* =========================================================
+   4. MOTOR DEL VISOR
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const svg=$('#svg');
+let cur=null,step=0,timer=null;
+const lines=t=>String(t||'').split('|');
+function setLabel(el,text,k){
+  const t=el.querySelector('.lbl');
+  t.setAttribute('y',(R[k]||20)+14);
+  t.innerHTML=text?lines(text).map((s,i)=>`<tspan x="0" dy="${i?14:0}">${s}</tspan>`).join(''):'';
+}
+function stateAt(sc,i){
+  const st={};
+  for(const id in sc.actors) st[id]=Object.assign({s:1,o:0,l:''},sc.actors[id]);
+  for(let j=0;j<=i;j++){const set=sc.steps[j].set||{};for(const id in set)Object.assign(st[id],set[id]);}
+  return st;
+}
+function applyActor(el,st){
+  el.style.transform=`translate(${st.x}px,${st.y}px) scale(${st.s})`;
+  el.style.opacity=st.o;
+  if(el.dataset.k!==st.k){el.dataset.k=st.k;el.querySelector('.body').innerHTML=SH[st.k]();}
+  const key=st.l+'|'+st.k;
+  if(el.dataset.l!==key){el.dataset.l=key;setLabel(el,st.l,st.k);}
+}
+function drawArrows(list){
+  $('#arrows').innerHTML=(list||[]).map(a=>{
+    const [x1,y1,x2,y2,label,c]=a,cv=c===undefined?0.15:c;
+    const mx=(x1+x2)/2,my=(y1+y2)/2,cx=mx-(y2-y1)*cv,cy=my+(x2-x1)*cv;
+    const lx=mx+(cx-mx)*.5,ly=my+(cy-my)*.5-9;
+    return `<g class="arrow"><path d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}" marker-end="url(#ah)"/>${label?`<text x="${lx}" y="${ly}">${label}</text>`:''}</g>`;
+  }).join('');
+}
+function load(i){
+  stop();cur=SC[i];step=0;
+  const zones=cur.zones.map(z=>{
+    const lx=z.lx??z.x+14,ly=z.ly??z.y+24;
+    const tx=lines(z.l).map((s,j)=>`<tspan x="${lx}" dy="${j?15:0}">${s}</tspan>`).join('');
+    return `<g class="zone" data-id="${z.id}"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="12" fill="${z.f}"/><text class="zlabel" x="${lx}" y="${ly}">${tx}</text></g>`;
+  }).join('');
+  svg.classList.remove('ready');
+  svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b2a9e"/></marker></defs>${zones}<g>${cur.bg||''}</g><g id="actors"></g><g id="arrows"></g>`;
+  for(const id in cur.actors){
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('class','actor');g.dataset.id=id;
+    g.innerHTML='<g class="body"></g><text class="lbl"></text>';
+    $('#actors').appendChild(g);
+  }
+  $('#sctitle').textContent=cur.title;
+  $('#scintro').textContent=cur.intro;
+  $('#scrub').max=cur.steps.length-1;
+  $('#dots').innerHTML=cur.steps.map((s,j)=>`<button class="dot" aria-label="Paso ${j+1}: ${s.t}" title="${s.t}" data-i="${j}"></button>`).join('');
+  document.querySelectorAll('#tabs .tab').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===i));
+  render();
+  svg.getBoundingClientRect();
+  requestAnimationFrame(()=>svg.classList.add('ready'));
+}
+function render(){
+  const st=stateAt(cur,step),s=cur.steps[step],n=cur.steps.length;
+  document.querySelectorAll('#actors .actor').forEach(el=>applyActor(el,st[el.dataset.id]));
+  document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('hi',(s.hi||[]).includes(z.dataset.id)));
+  drawArrows(s.ar);
+  $('#count').textContent=`Paso ${step+1} de ${n}`;
+  $('#stitle').textContent=s.t;
+  $('#stext').textContent=s.d;
+  $('#chips').innerHTML=(s.chips||[]).map(c=>`<li>${c}</li>`).join('');
+  const cd=$('#cond');cd.hidden=!s.cond;cd.textContent=s.cond||'';
+  $('#scrub').value=step;
+  $('#prev').disabled=step===0;$('#next').disabled=step===n-1;
+  document.querySelectorAll('.dot').forEach((d,j)=>{d.classList.toggle('on',j===step);d.classList.toggle('done',j<step);});
+}
+function go(i,keep){if(!keep)stop();step=Math.max(0,Math.min(cur.steps.length-1,i));render();}
+function stop(){clearInterval(timer);timer=null;$('#play').textContent='Reproducir';}
+function play(){
+  if(timer){stop();return;}
+  if(step>=cur.steps.length-1)go(0,true);
+  $('#play').textContent='Pausar';
+  timer=setInterval(()=>{if(step>=cur.steps.length-1){stop();return;}go(step+1,true);},5200);
+}
+$('#prev').onclick=()=>go(step-1);
+$('#next').onclick=()=>go(step+1);
+$('#play').onclick=play;
+$('#reset').onclick=()=>go(0);
+$('#scrub').oninput=e=>go(+e.target.value);
+$('#dots').onclick=e=>{const b=e.target.closest('.dot');if(b)go(+b.dataset.i);};
+$('#viewer').addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'){e.preventDefault();go(step+1);}
+  if(e.key==='ArrowLeft'){e.preventDefault();go(step-1);}
+});
+(function(){
+  const g={};
+  SC.forEach((s,i)=>{(g[s.group]=g[s.group]||[]).push([s.tab,i]);});
+  $('#tabs').innerHTML=Object.keys(g).map(k=>`<div><div class="gname">${k}</div><div class="tbtns">${g[k].map(t=>`<button class="tab" aria-selected="false" data-i="${t[1]}">${t[0]}</button>`).join('')}</div></div>`).join('');
+  $('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(b)load(+b.dataset.i);};
+})();
+
+/* =========================================================
+   5. MAPA DE INMUNIDAD INNATA (texto del documento)
+   ========================================================= */
+const INN={
+ gen:['Generalidades',['Respuesta inmediata, inespecífica y sin memoria inmunológica.','Su función es evitar la infección y limitar el daño.'],150,70],
+ pd:['PAMPs y DAMPs',['PAMPs: patrones moleculares de microorganismos (bacterias, virus, etc.).','DAMPs: señales de daño celular (células lesionadas).','Son reconocidos por receptores (TLR) y activan la respuesta inmune.'],450,45],
+ bar:['Barreras naturales',['Piel: barrera física.','Mucosas: moco y cilios.','pH ácido, sudor y ácidos grasos.','Sustancias antimicrobianas.'],750,70],
+ rec:['Reconocimiento',['Se detectan agentes extraños mediante receptores de reconocimiento de patrones (PRR), como los TLR, que identifican PAMP y DAMP.'],120,260],
+ cel:['Células que participan',['Neutrófilos: fagocitosis.','Macrófagos: defensa y producción de citocinas.','Células dendríticas: capturan y presentan antígenos.','Células NK: destruyen células infectadas.'],780,260],
+ cpa:['CPA',['CPA (células presentadoras de antígeno): dendríticas, macrófagos y linfocitos B; capturan, procesan y presentan antígenos a los linfocitos T para activar la respuesta inmune.'],170,460],
+ com:['Sistema de complemento',['Conjunto de proteínas plasmáticas que se activan en cascada.','Funciones: opsonización (C3b), inflamación (C5a) y lisis bacteriana (complejo de ataque a membrana).'],730,460]
+};
+(function(){
+  let h='';
+  for(const k in INN){h+=`<path d="M450 265L${INN[k][2]} ${INN[k][3]}" stroke="#b79be4" stroke-width="3" stroke-dasharray="6 6" fill="none"/>`;}
+  h+=`<g transform="translate(450 265) scale(2.2)">${SH.macrophage()}</g><text x="450" y="365" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="20" fill="#5b2a9e">Inmunidad innata</text>`;
+  for(const k in INN){const n=INN[k];
+    h+=`<g class="node" data-k="${k}" tabindex="0" role="button" aria-label="${n[0]}"><rect x="${n[2]-100}" y="${n[3]-23}" width="200" height="46" rx="14"/><text x="${n[2]}" y="${n[3]+5}">${n[0]}</text></g>`;}
+  $('#hub').innerHTML=h;
+  const show=k=>{document.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',n.dataset.k===k));
+    $('#hubPanel').innerHTML=`<h3>${INN[k][0]}</h3><ul>${INN[k][1].map(t=>`<li>${t}</li>`).join('')}</ul>`;};
+  $('#hub').onclick=e=>{const n=e.target.closest('.node');if(n)show(n.dataset.k);};
+  $('#hub').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const n=e.target.closest('.node');if(n){e.preventDefault();show(n.dataset.k);}}};
+  show('gen');
+})();
+
+/* =========================================================
+   6. INMUNIDAD ADAPTATIVA (activa / pasiva)
+   ========================================================= */
+const ADAPT={
+ activa:{t:'Activa',d:'El propio organismo produce sus defensas (anticuerpos y linfocitos T) tras la exposición a un antígeno.',
+  s:[['Puede ser:',['Natural: por una infección.','Artificial: mediante vacunación.']],['Características:',['Genera memoria inmunológica.','Brinda protección a largo plazo.']]]},
+ pasiva:{t:'Pasiva',d:'Se reciben anticuerpos ya formados, sin que el organismo los produzca.',
+  s:[['Puede ser:',['Natural: anticuerpos maternos (por placenta o calostro).','Artificial: sueros o inmunoglobulinas.']],['Características:',['Protección inmediata.','No genera memoria inmunológica.']]]}
+};
+function showAdapt(k){
+  const a=ADAPT[k];
+  document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-selected',b.dataset.a===k));
+  $('#adaptPanel').innerHTML=`<p class="big"><b>${a.t}:</b> ${a.d}</p><div class="cols">${a.s.map(s=>`<div class="box"><h4>${s[0]}</h4><ul>${s[1].map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('')}</div>`;
+}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>showAdapt(b.dataset.a));
+showAdapt('activa');
+
+/* =========================================================
+   7. INFLAMACIÓN: sistémica, necrosis, cicatrización, alteraciones
+   ========================================================= */
+const INFL={
+ sis:{t:'Respuesta sistémica',d:'Es el efecto general que produce la inflamación en todo el organismo.',
+  s:[['Principales manifestaciones:',['Fiebre (por IL-1, IL-6 y TNF-α).','Fatiga y pérdida del apetito.','Producción de proteínas de fase aguda (PCR).','Activación de la médula ósea (leucocitos).']],['Importancia:',['Favorece la defensa del organismo y limita la infección.']]]},
+ nec:{t:'Necrosis y daño tisular',d:'La necrosis es la muerte celular accidental, mientras que el daño tisular es la lesión en los tejidos.',
+  s:[['Necrosis:',['Causas: infecciones, trauma, isquemia.','Provoca inflamación y liberación de contenido celular.','No es reversible.']],['Daño tisular:',['Puede ser físico, químico, biológico o por hipoxia.','Genera respuesta inflamatoria y reparación.','Puede dejar cicatriz o fibrosis.']]]},
+ cic:{t:'Cicatrización',d:'Proceso de reparación del tejido después de una lesión.',
+  s:[['Etapas:',['1. Hemostasia: se forma un coágulo.','2. Inflamación: se eliminan agentes y células dañadas.','3. Proliferación: se forma tejido nuevo y vasos.','4. Maduración: se fortalece el tejido (cicatriz).']],['Importancia:',['Restaurar la integridad del tejido y recuperar la función.']]]},
+ alt:{t:'Alteraciones de la inflamación',d:'Pueden ocurrir cuando la respuesta inflamatoria es excesiva, prolongada o insuficiente.',
+  s:[['Principales alteraciones:',['Inflamación crónica: persiste por semanas o meses.','Respuesta exagerada: puede causar daño tisular.','Inflamación insuficiente: favorece infecciones.','Reacciones alérgicas o autoinmunes.']],['Consecuencias:',['Fibrosis.','Pérdida de función del órgano.','Enfermedades crónicas.']]]}
+};
+$('#inflTabs').innerHTML=Object.keys(INFL).map(k=>`<button class="tab" aria-selected="false" data-f="${k}">${INFL[k].t}</button>`).join('');
+function showInfl(k){
+  const a=INFL[k];
+  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===k));
+  $('#inflPanel').innerHTML=`<p class="big"><b>${a.t}:</b> ${a.d}</p><div class="cols">${a.s.map(s=>`<div class="box"><h4>${s[0]}</h4><ul>${s[1].map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('')}</div>`;
+}
+$('#inflTabs').onclick=e=>{const b=e.target.closest('[data-f]');if(b)showInfl(b.dataset.f);};
+showInfl('sis');
+
+/* =========================================================
+   8. QUIZ: 6 preguntas al azar del banco de 15
+      "a" = posición de la respuesta correcta (0=A, 1=B, 2=C, 3=D)
+   ========================================================= */
+const QB=[
+ {q:'Un paciente con apendicitis de 12 horas de evolución presenta en el apéndice edema, congestión vascular y exudado rico en neutrófilos. ¿Cuál es el principal mediador responsable de la quimiotaxis de neutrófilos en esta fase aguda?',o:['IL-4','Leucotrieno B4 (LTB4) y C5a','TGF-β','IL-10'],a:1},
+ {q:'En una inflamación crónica por cuerpo extraño se observa formación de granulomas con células gigantes multinucleadas. ¿Qué citoquina es fundamental para la activación de macrófagos y su transformación en células epitelioides?',o:['IL-5','Histamina','IFN-γ secretado por linfocitos Th1','IL-13 secretada por Th2'],a:2},
+ {q:'Un perro presenta una infestación parasitaria intestinal por helmintos. En sus análisis se observa eosinofilia y aumento de IgE. ¿Qué interleucina participa principalmente en la proliferación, diferenciación y supervivencia de los eosinófilos?',o:['IL-2','IL-5','IL-10','IL-12'],a:1},
+ {q:'Un gato presenta una infección viral. Sus células infectadas son destruidas por células inmunitarias que reconocen la disminución de MHC-I, sin necesitar sensibilización antigénica previa. ¿Qué células realizan principalmente esta función?',o:['Linfocitos B','Neutrófilos','Células Natural Killer (NK)','Eosinófilos'],a:2},
+ {q:'En la inflamación aguda, ¿cuál es la secuencia correcta de eventos vasculares?',o:['Vasoconstricción transitoria → vasodilatación → aumento de permeabilidad → estasis','Vasodilatación → vasoconstricción → marginación → diapédesis','Aumento de permeabilidad → vasodilatación → estasis → trombosis','Estasis → vasoconstricción → edema → migración leucocitaria'],a:0},
+ {q:'Una vaca presenta una enfermedad autoinmunitaria en la que su sistema inmunitario produce anticuerpos contra componentes de sus propios tejidos. ¿Qué célula es responsable de producir grandes cantidades de estos anticuerpos?',o:['Macrófago M1','Linfocito B diferenciado a célula plasmática','Neutrófilo','Célula NK'],a:1},
+ {q:'En una reacción anafiláctica por picadura de abeja, ¿qué células liberan histamina y leucotrienos de forma inmediata tras la unión de IgE a su receptor FcεRI?',o:['Eosinófilo','Basófilo y mastocito','Linfocito T CD4+','Macrófago alveolar'],a:1},
+ {q:'Paciente con tuberculosis pulmonar presenta granuloma caseoso con necrosis central. ¿Qué población celular predomina en la periferia del granuloma y mantiene la infección contenida?',o:['Neutrófilos','Basófilos','Macrófagos activados y linfocitos T CD4+ Th1','Linfocitos B naive'],a:2},
+ {q:'Durante una respuesta inmunitaria, un macrófago necesita recibir señales para aumentar su capacidad de destruir microorganismos fagocitados. ¿Qué citocina es especialmente importante para activar este macrófago?',o:['IL-4','IFN-γ','IL-10','IL-5'],a:1},
+ {q:'En una infección parasitaria por Ascaris lumbricoides se observa aumento de IgE y degranulación de eosinófilos. ¿Qué proteína de los gránulos de eosinófilos es más tóxica para el parásito?',o:['Histamina','Proteína básica mayor (MBP)','Mieloperoxidasa','Perforinas'],a:1},
+ {q:'Un paciente trasplantado presenta rechazo agudo mediado por células. En la biopsia predominan linfocitos que destruyen células del injerto que expresan MHC-I extraño. ¿Qué célula es?',o:['Linfocito T CD8+ citotóxico','Linfocito T CD4+ Th2','Célula NK','Linfocito B de memoria'],a:0},
+ {q:'Durante una inflamación crónica, un animal presenta una lesión tisular persistente. ¿Qué células predominan generalmente en el infiltrado inflamatorio?',o:['Neutrófilos y eritrocitos.','Macrófagos y linfocitos.','Basófilos y plaquetas.','Eosinófilos y eritrocitos.'],a:1},
+ {q:'Paciente con inmunodeficiencia: tiene infecciones virales recurrentes graves pero sus anticuerpos son normales. Su defecto está en la citotoxicidad dependiente de anticuerpos (ADCC) y en la lisis de células que han perdido MHC-I. ¿Qué célula está afectada?',o:['Macrófago','Neutrófilo','Célula NK','Linfocito B'],a:2},
+ {q:'En la fase de resolución de la inflamación aguda, ¿qué mediadores lipídicos son clave para detener el reclutamiento de neutrófilos y promover la llegada de macrófagos para limpiar los restos?',o:['Prostaglandina E2','Leucotrieno B4','Lipoxina A4 y resolvinas','Factor activador de plaquetas (PAF)'],a:2},
+ {q:'Un paciente con dermatitis atópica presenta infiltrado dérmico con eosinófilos y basófilos, y niveles altos de IL-4, IL-5 e IL-13. ¿Qué subtipo de linfocito T coordina esta respuesta?',o:['Th1','Th2','Th17','T regulador (Treg)'],a:1}
+];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+let qs=[],qi=0,score=0;
+function newQuiz(){qs=shuffle(QB).slice(0,6);qi=0;score=0;showQ();}
+function showQ(){
+  const box=$('#quizBox');
+  if(qi>=qs.length){
+    const msg=score===6?'¡Perfecto!':score>=4?'¡Muy bien!':'Repasa los procesos y vuelve a intentarlo.';
+    box.innerHTML=`<div class="qres"><div class="score">${score} / 6</div><p>${msg}</p><button class="btn" id="again">Nuevo quiz con otras preguntas</button></div>`;
+    $('#again').onclick=newQuiz;return;
+  }
+  const q=qs[qi],L=['A','B','C','D'];
+  box.innerHTML=`<div class="qtop"><span>Pregunta ${qi+1} de 6</span><span>Puntaje: ${score}</span></div>
+   <div class="qbar"><i style="width:${qi/6*100}%"></i></div><div class="qtext">${q.q}</div>
+   ${q.o.map((t,i)=>`<button class="opt" data-i="${i}"><b>${L[i]})</b> ${t}</button>`).join('')}
+   <div id="qfb" aria-live="polite" style="margin-top:12px"></div>`;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;
+    box.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    box.querySelectorAll('.opt')[q.a].classList.add('ok');
+    if(i===q.a){score++;$('#qfb').innerHTML='<b style="color:#146b61">¡Correcto!</b>';}
+    else{b.classList.add('bad');$('#qfb').innerHTML=`<b style="color:#a8306a">Incorrecto.</b> La respuesta correcta es la ${L[q.a]}.`;}
+    $('#qfb').insertAdjacentHTML('beforeend',`<div style="margin-top:10px"><button class="btn" id="nq">${qi===5?'Ver resultado':'Siguiente pregunta →'}</button></div>`);
+    $('#nq').onclick=()=>{qi++;showQ();};
+  });
+}
+newQuiz();
+
+/* Inicio */
+load(0);
+</script>
+</body>
+</html>
